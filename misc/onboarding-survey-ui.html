@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>週次オンボーディングサーベイ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .survey-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px 20px 20px;
+            color: white;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .progress-title {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-count {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.3);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 2px 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .question-content {
+            padding: 40px 30px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-label {
+            color: #667eea;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .question-subtitle {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .sub-questions {
+            flex-grow: 1;
+        }
+
+        .sub-question {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .sub-question:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+
+        .sub-question-label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .radio-group, .checkbox-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option, .checkbox-option {
+            position: relative;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .radio-label, .checkbox-label {
+            display: block;
+            padding: 12px 20px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        input[type="radio"]:checked + .radio-label,
+        input[type="checkbox"]:checked + .checkbox-label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .checkbox-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            position: relative;
+        }
+
+        .checkbox-item .checkbox-label {
+            text-align: left;
+            padding: 15px 20px 15px 50px;
+        }
+
+        .checkbox-item input[type="checkbox"] + .checkbox-label::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e0;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item input[type="checkbox"]:checked + .checkbox-label::before {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+        }
+
+        .checkbox-item input[type="checkbox"]:checked + .checkbox-label::after {
+            content: '✓';
+            position: absolute;
+            left: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: bold;
+        }
+
+        .textarea-container {
+            margin-top: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .navigation {
+            padding: 20px 30px 30px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn-prev {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background: #cbd5e0;
+            transform: translateX(-5px);
+        }
+
+        .btn-next, .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .welcome-screen, .complete-screen {
+            text-align: center;
+            padding: 60px 30px;
+        }
+
+        .welcome-icon, .complete-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+        }
+
+        .welcome-title, .complete-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .welcome-description, .complete-description {
+            font-size: 16px;
+            color: #718096;
+            line-height: 1.8;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 640px) {
+            .question-content {
+                padding: 30px 20px;
+                min-height: auto;
+            }
+
+            .question-title {
+                font-size: 18px;
+            }
+
+            .radio-group {
+                flex-direction: column;
+            }
+
+            .radio-option {
+                width: 100%;
+            }
+
+            .navigation {
+                padding: 20px;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 14px;
+                min-width: 100px;
+            }
+
+            .sub-question {
+                padding: 15px;
+            }
+
+            .checkbox-item .checkbox-label {
+                padding: 12px 20px 12px 45px;
+            }
+        }
+
+        .slide {
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="survey-container">
+        <div class="progress-header">
+            <div class="progress-info">
+                <div class="progress-title">週次オンボーディングサーベイ</div>
+                <div class="progress-count">
+                    <span id="currentQuestion">0</span> / <span id="totalQuestions">9</span>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div id="surveyContent">
+            <!-- Welcome Screen -->
+            <div class="slide active" data-slide="0">
+                <div class="welcome-screen">
+                    <div class="welcome-icon">👋</div>
+                    <h1 class="welcome-title">週次オンボーディングサーベイへようこそ</h1>
+                    <p class="welcome-description">
+                        このサーベイは、あなたの入社後の体験を把握し、<br>
+                        より良いサポートを提供するために実施しています。<br>
+                        所要時間は約5分です。率直なご回答をお願いします。
+                    </p>
+                </div>
+                <div class="navigation">
+                    <div></div>
+                    <button class="btn btn-next" onclick="nextSlide()">始める</button>
+                </div>
+            </div>
+
+            <!-- Q1 -->
+            <div class="slide" data-slide="1">
+                <div class="question-content">
+                    <div class="section-label">お仕事・業務について</div>
+                    <h2 class="question-title">Q1. この1週間で「あれ？思っていたのと違うな」と感じたことはありましたか？</h2>
+                    <p class="question-subtitle">どんな小さなことでも、率直にお答えください</p>
+                    
+                    <div class="sub-questions">
+                        <div class="sub-question">
+                            <label class="sub-question-label">a) 業務内容や進め方について</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q1a" id="q1a-1" value="あった">
+                                    <label class="radio-label" for="q1a-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q1a" id="q1a-2" value="なかった">
+                                    <label class="radio-label" for="q1a-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">b) 職場の雰囲気や文化について</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q1b" id="q1b-1" value="あった">
+                                    <label class="radio-label" for="q1b-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q1b" id="q1b-2" value="なかった">
+                                    <label class="radio-label" for="q1b-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">c) 自分に求められていることについて</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q1c" id="q1c-1" value="あった">
+                                    <label class="radio-label" for="q1c-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q1c" id="q1c-2" value="なかった">
+                                    <label class="radio-label" for="q1c-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="btn btn-prev" onclick="prevSlide()">戻る</button>
+                    <button class="btn btn-next" onclick="nextSlide()">次へ</button>
+                </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="slide" data-slide="2">
+                <div class="question-content">
+                    <div class="section-label">お仕事・業務について</div>
+                    <h2 class="question-title">Q2. この1週間で「どうしたらいいか分からない」と迷った場面はありましたか？</h2>
+                    
+                    <div class="sub-questions">
+                        <div class="sub-question">
+                            <label class="sub-question-label">a) 業務の優先順位で迷った</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q2a" id="q2a-1" value="あった">
+                                    <label class="radio-label" for="q2a-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q2a" id="q2a-2" value="なかった">
+                                    <label class="radio-label" for="q2a-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">b) 判断基準が分からず困った</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q2b" id="q2b-1" value="あった">
+                                    <label class="radio-label" for="q2b-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q2b" id="q2b-2" value="なかった">
+                                    <label class="radio-label" for="q2b-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">c) 誰に相談すべきか分からなかった</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q2c" id="q2c-1" value="あった">
+                                    <label class="radio-label" for="q2c-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q2c" id="q2c-2" value="なかった">
+                                    <label class="radio-label" for="q2c-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="btn btn-prev" onclick="prevSlide()">戻る</button>
+                    <button class="btn btn-next" onclick="nextSlide()">次へ</button>
+                </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="slide" data-slide="3">
+                <div class="question-content">
+                    <div class="section-label">お仕事・業務について</div>
+                    <h2 class="question-title">Q3. この1週間で、疑問や違和感について説明や確認を受けることはありましたか？</h2>
+                    
+                    <div class="sub-questions">
+                        <div class="sub-question">
+                            <label class="sub-question-label">a) 気になることを質問して、納得できる説明を受けた</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q3a" id="q3a-1" value="あった">
+                                    <label class="radio-label" for="q3a-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q3a" id="q3a-2" value="なかった">
+                                    <label class="radio-label" for="q3a-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">b) 「なぜこうするのか」という理由を教えてもらった</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q3b" id="q3b-1" value="あった">
+                                    <label class="radio-label" for="q3b-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q3b" id="q3b-2" value="なかった">
+                                    <label class="radio-label" for="q3b-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">c) 自分の理解が正しいかどうか確認してもらった</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q3c" id="q3c-1" value="あった">
+                                    <label class="radio-label" for="q3c-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q3c" id="q3c-2" value="なかった">
+                                    <label class="radio-label" for="q3c-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="btn btn-prev" onclick="prevSlide()">戻る</button>
+                    <button class="btn btn-next" onclick="nextSlide()">次へ</button>
+                </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="slide" data-slide="4">
+                <div class="question-content">
+                    <div class="section-label">あなたの成長・手応えについて</div>
+                    <h2 class="question-title">Q4. この1週間で、以下の体験はありましたか？</h2>
+                    
+                    <div class="sub-questions">
+                        <div class="sub-question">
+                            <label class="sub-question-label">a) 自分の中で、「上手くやれた」「順調に進められた」と思った</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q4a" id="q4a-1" value="複数回あった">
+                                    <label class="radio-label" for="q4a-1">複数回あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q4a" id="q4a-2" value="1回あった">
+                                    <label class="radio-label" for="q4a-2">1回あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q4a" id="q4a-3" value="なかった">
+                                    <label class="radio-label" for="q4a-3">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">b) 自分の意見や発言を求められた</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q4b" id="q4b-1" value="あった">
+                                    <label class="radio-label" for="q4b-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q4b" id="q4b-2" value="なかった">
+                                    <label class="radio-label" for="q4b-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">c) 自分の判断やアイデアを反映できる場面があった</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q4c" id="q4c-1" value="あった">
+                                    <label class="radio-label" for="q4c-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q4c" id="q4c-2" value="なかった">
+                                    <label class="radio-label" for="q4c-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="btn btn-prev" onclick="prevSlide()">戻る</button>
+                    <button class="btn btn-next" onclick="nextSlide()">次へ</button>
+                </div>
+            </div>
+
+            <!-- Q5 -->
+            <div class="slide" data-slide="5">
+                <div class="question-content">
+                    <div class="section-label">あなたの成長・手応えについて</div>
+                    <h2 class="question-title">Q5. この1週間のチャレンジについてお聞きします</h2>
+                    
+                    <div class="sub-questions">
+                        <div class="sub-question">
+                            <label class="sub-question-label">a) 最初「難しそう」と思ったことに取り組んだ</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q5a" id="q5a-1" value="あった">
+                                    <label class="radio-label" for="q5a-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q5a" id="q5a-2" value="なかった">
+                                    <label class="radio-label" for="q5a-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">b) 最終的に「できた」と思うことがあった</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q5b" id="q5b-1" value="あった">
+                                    <label class="radio-label" for="q5b-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q5b" id="q5b-2" value="なかった">
+                                    <label class="radio-label" for="q5b-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">c) 新しく覚えたり理解できたことがあった</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" name="q5c" id="q5c-1" value="あった">
+                                    <label class="radio-label" for="q5c-1">あった</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" name="q5c" id="q5c-2" value="なかった">
+                                    <label class="radio-label" for="q5c-2">なかった</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="btn btn-prev" onclick="prevSlide()">戻る</button>
+                    <button class="btn btn-next" onclick="nextSlide()">次へ</button>
+                </div>
+            </div>
+
+            <!-- Q6 -->
+            <div class="slide" data-slide="6">
+                <div class="question-content">
+                    <div class="section-label">周りの方との関わりについて</div>
+                    <h2 class="question-title">Q6. この1週間で、以下の方々とどのような体験がありましたか？</h2>
+                    <p class="question-subtitle">該当する体験がない場合は、何もチェックしなくて結構です</p>
+                    
+                    <div class="sub-questions">
+                        <div class="sub-question">
+                            <label class="sub-question-label">a) 直属の上司・先輩と：</label>
+                            <div class="checkbox-list">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" name="q6a" id="q6a-1" value="業務以外のことを話した">
+                                    <label class="checkbox-label" for="q6a-1">業務以外のことを話した</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" name="q6a" id="q6a-2" value="悩みや困りごとを相談した">
+                                    <label class="checkbox-label" for="q6a-2">悩みや困りごとを相談した</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" name="q6a" id="q6a-3" value="自分の取り組みを認めてもらった">
+                                    <label class="checkbox-label" for="q6a-3">自分の取り組みを認めてもらった</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">b) 同期・同世代と：</label>
+                            <div class="checkbox-list">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" name="q6b" id="q6b-1" value="業務以外のことを話した">
+                                    <label class="checkbox-label" for="q6b-1">業務以外のことを話した</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" name="q6b" id="q6b-2" value="悩みや困りごとを相談した">
+                                    <label class="checkbox-label" for="q6b-2">悩みや困りごとを相談した</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" name="q6b" id="q6b-3" value="お互いの取り組みを認め合った">
+                                    <label class="checkbox-label" for="q6b-3">お互いの取り組みを認め合った</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sub-question">
+                            <label class="sub-question-label">c) 他部署の方と：</label>
+                            <div class="checkbox-list">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" name="q6c" id="q6c-1" value="業務以外のことを話した">
+                                    <label class="checkbox-label" for="q6c-1">業務以外のことを話した</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" name="q6c" id="q6c-2" value="悩みや困りごとを相談した">
+                                    <label class="checkbox-label" for="q6c-2">悩みや困りごとを相談した</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" name="q6c" id="q6c-3" value="自分の取り組みを認めてもらった">
+                                    <label class="checkbox-label" for="q6c-3">自分の取り組みを認めてもらった</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="btn btn-prev" onclick="prevSlide()">戻る</button>
+                    <button class="btn btn-next" onclick="nextSlide()">次へ</button>
+                </div>
+            </div>
+
+            <!-- Q7 -->
+            <div class="slide" data-slide="7">
+                <div class="question-content">
+                    <div class="section-label">周りの方との関わりについて</div>
+                    <h2 class="question-title">Q7. この1週間で、新しい人と知り合いましたか？</h2>
+                    
+                    <div class="sub-questions">
+                        <div class="checkbox-list">
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="q7" id="q7-1" value="自分の業務に関わる人と知り合った">
+                                <label class="checkbox-label" for="q7-1">自分の業務に関わる人と知り合った</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="q7" id="q7-2" value="自分の業務とは直接関係ない人と知り合った">
+                                <label class="checkbox-label" for="q7-2">自分の業務とは直接関係ない人と知り合った</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="q7" id="q7-3" value="新たに知り合った人はいなかった">
+                                <label class="checkbox-label" for="q7-3">新たに知り合った人はいなかった</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="btn btn-prev" onclick="prevSlide()">戻る</button>
+                    <button class="btn btn-next" onclick="nextSlide()">次へ</button>
+                </div>
+            </div>
+
+            <!-- Q8 -->
+            <div class="slide" data-slide="8">
+                <div class="question-content">
+                    <div class="section-label">自由記述</div>
+                    <h2 class="question-title">Q8. なにか困っていることや相談したいことがあれば、お聞かせください</h2>
+                    <p class="question-subtitle">任意回答です</p>
+                    
+                    <div class="textarea-container">
+                        <textarea 
+                            name="q8" 
+                            id="q8" 
+                            placeholder="こちらに自由にご記入ください..."
+                        ></textarea>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="btn btn-prev" onclick="prevSlide()">戻る</button>
+                    <button class="btn btn-submit" onclick="submitSurvey()">送信する</button>
+                </div>
+            </div>
+
+            <!-- Complete Screen -->
+            <div class="slide" data-slide="9">
+                <div class="complete-screen">
+                    <div class="complete-icon">🎉</div>
+                    <h1 class="complete-title">ご回答ありがとうございました</h1>
+                    <p class="complete-description">
+                        週次オンボーディングサーベイへのご協力、<br>
+                        誠にありがとうございました。<br><br>
+                        あなたの貴重なフィードバックをもとに、<br>
+                        より良いサポートを提供してまいります。<br><br>
+                        <strong>次回のサーベイは来週実施予定です。</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 9;
+        const responses = {};
+
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const currentQuestion = document.getElementById('currentQuestion');
+            const progress = (currentSlide / totalSlides) * 100;
+            
+            progressBar.style.width = progress + '%';
+            currentQuestion.textContent = currentSlide;
+        }
+
+        function showSlide(slideIndex) {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach(slide => slide.classList.remove('active'));
+            
+            if (slideIndex >= 0 && slideIndex <= totalSlides) {
+                slides[slideIndex].classList.add('active');
+                currentSlide = slideIndex;
+                updateProgress();
+            }
+        }
+
+        function nextSlide() {
+            if (validateCurrentSlide()) {
+                saveCurrentSlideData();
+                if (currentSlide < totalSlides) {
+                    showSlide(currentSlide + 1);
+                }
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        function validateCurrentSlide() {
+            if (currentSlide === 0) return true; // Welcome screen
+            if (currentSlide === 9) return true; // Complete screen
+            
+            const currentSlideElement = document.querySelector(`.slide[data-slide="${currentSlide}"]`);
+            const requiredRadios = currentSlideElement.querySelectorAll('input[type="radio"]');
+            
+            // Group radio buttons by name
+            const radioGroups = {};
+            requiredRadios.forEach(radio => {
+                if (!radioGroups[radio.name]) {
+                    radioGroups[radio.name] = [];
+                }
+                radioGroups[radio.name].push(radio);
+            });
+            
+            // Check if all radio groups have a selection
+            for (const groupName in radioGroups) {
+                const group = radioGroups[groupName];
+                const hasSelection = group.some(radio => radio.checked);
+                if (!hasSelection) {
+                    alert('すべての項目にご回答ください。');
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        function saveCurrentSlideData() {
+            if (currentSlide === 0 || currentSlide === 9) return;
+            
+            const currentSlideElement = document.querySelector(`.slide[data-slide="${currentSlide}"]`);
+            const inputs = currentSlideElement.querySelectorAll('input:checked, textarea');
+            
+            inputs.forEach(input => {
+                if (input.type === 'checkbox') {
+                    if (!responses[input.name]) {
+                        responses[input.name] = [];
+                    }
+                    if (!responses[input.name].includes(input.value)) {
+                        responses[input.name].push(input.value);
+                    }
+                } else if (input.type === 'radio') {
+                    responses[input.name] = input.value;
+                } else if (input.tagName === 'TEXTAREA') {
+                    responses[input.name] = input.value;
+                }
+            });
+        }
+
+        function submitSurvey() {
+            saveCurrentSlideData();
+            
+            // Here you would normally send the data to a server
+            console.log('Survey responses:', responses);
+            
+            // Calculate scores based on the logic document
+            const scores = calculateScores(responses);
+            console.log('Calculated scores:', scores);
+            
+            // Show completion screen
+            showSlide(9);
+        }
+
+        function calculateScores(responses) {
+            let roleClarity = 0;
+            let selfEfficacy = 0;
+            let socialAcceptance = 0;
+            
+            // Role Clarity calculation
+            // Q1
+            roleClarity += responses.q1a === 'なかった' ? 10 : 3;
+            roleClarity += responses.q1b === 'なかった' ? 8 : 3;
+            roleClarity += responses.q1c === 'なかった' ? 7 : 2;
+            
+            // Q2
+            roleClarity += responses.q2a === 'なかった' ? 12 : 4;
+            roleClarity += responses.q2b === 'なかった' ? 10 : 3;
+            roleClarity += responses.q2c === 'なかった' ? 8 : 2;
+            
+            // Q3
+            roleClarity += responses.q3a === 'あった' ? 18 : 0;
+            roleClarity += responses.q3b === 'あった' ? 15 : 0;
+            roleClarity += responses.q3c === 'あった' ? 12 : 0;
+            
+            // Self Efficacy calculation
+            // Q4
+            if (responses.q4a === '複数回あった') selfEfficacy += 25;
+            else if (responses.q4a === '1回あった') selfEfficacy += 15;
+            selfEfficacy += responses.q4b === 'あった' ? 18 : 0;
+            selfEfficacy += responses.q4c === 'あった' ? 17 : 0;
+            
+            // Q5
+            selfEfficacy += responses.q5a === 'あった' ? 12 : 0;
+            selfEfficacy += responses.q5b === 'あった' ? 16 : 0;
+            selfEfficacy += responses.q5c === 'あった' ? 12 : 0;
+            
+            // Social Acceptance calculation would be more complex
+            // This is a simplified version
+            
+            return {
+                roleClarity,
+                selfEfficacy,
+                socialAcceptance,
+                total: roleClarity + selfEfficacy + socialAcceptance
+            };
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
